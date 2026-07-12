@@ -1,0 +1,7 @@
+venv/
+data/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+model/detector_model.pkl

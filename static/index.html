@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield AI — Scam Message Detector & Explanation Engine</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <div class="shield-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 2Z" fill="url(#shield-grad)" stroke="#ff4a4a" stroke-width="0.5"/>
+                        <path d="M12 6V18" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M9 12H15" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="shield-grad" x1="3" y1="2" x2="21" y2="23" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#ff3333" stop-opacity="0.8"/>
+                                <stop offset="1" stop-color="#7a0000" stop-opacity="0.9"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>ScamShield <span class="ai-badge">AI</span></h1>
+                    <p class="subtitle">Scam Detection & Explanation Engine</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <span class="status-dot green"></span>
+                <span class="status-text">Engine Online</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-grid">
+            <!-- Left Side: Analyzer input -->
+            <section class="card input-card">
+                <div class="card-header">
+                    <h2>Analyze Message</h2>
+                    <span class="card-desc">Paste SMS, email, or job offers below</span>
+                </div>
+                
+                <div class="input-wrapper">
+                    <textarea id="message-input" placeholder="Type or paste the suspicious message here... (e.g. 'Congratulations! You won a $1000 Walmart gift card. Click here to claim...')" maxlength="1000"></textarea>
+                    <div class="textarea-actions">
+                        <span id="char-counter">0 / 1000</span>
+                        <button id="clear-btn" class="secondary-btn">Clear</button>
+                    </div>
+                </div>
+
+                <button id="analyze-btn" class="primary-btn">
+                    <span>Scan Message</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+
+                <!-- Simulator / Presets -->
+                <div class="preset-section">
+                    <h3>Interactive Simulator</h3>
+                    <p class="section-help">Click any example below to load and run it instantly:</p>
+                    <div class="presets-grid">
+                        <button class="preset-pill scam" data-text="WellsFargo Notice: Unusual login detected from IP 192.168.1.5. To protect your funds, verify your account details immediately at: wellsfargo-security-check.com">🏦 Bank Phishing</button>
+                        <button class="preset-pill scam" data-text="Congratulations! You have been selected for a part-time job online. Work 1 hour a day and earn $500. No experience needed. Contact our HR manager on Telegram @job_helper_usa">💼 Fake Job</button>
+                        <button class="preset-pill scam" data-text="Double your crypto in 24 hours! Safe, guaranteed returns. Get a 50% sign-up bonus today only. Join the Telegram signal group: bit.ly/crypto-signal-vip">📈 Crypto Scam</button>
+                        <button class="preset-pill scam" data-text="USPS Notice: Your parcel cannot be delivered due to an incomplete street address. Please update your details and pay $1.50 shipping at: usps-post-redirection.com">📦 Delivery scam</button>
+                        <button class="preset-pill ham" data-text="Hey, are we still meeting up for dinner at the pizza place tonight? Let me know if you can make it by 7 PM.">💬 Normal text</button>
+                        <button class="preset-pill ham" data-text="Hi Sarah, just wanted to check if you reviewed the project slides. I sent them via email this morning. Let me know what you think.">💼 Normal work</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Results & Explanations -->
+            <section class="results-container">
+                <!-- Idle State -->
+                <div id="results-idle" class="card idle-card">
+                    <div class="idle-content">
+                        <div class="scanner-ring">
+                            <div class="ring-pulse"></div>
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </div>
+                        <h3>Awaiting Message Scan</h3>
+                        <p>Paste a message on the left or click one of the interactive examples to begin analysis.</p>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="results-loading" class="card loading-card hidden">
+                    <div class="spinner"></div>
+                    <p>Analyzing text semantics and scoring risk terms...</p>
+                </div>
+
+                <!-- Analysis State -->
+                <div id="results-active" class="hidden">
+                    <!-- Score & Category Summary Card -->
+                    <div class="card result-summary-card">
+                        <div class="summary-layout">
+                            <div class="gauge-container">
+                                <svg class="gauge-svg" viewBox="0 0 100 100">
+                                    <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                                    <circle id="gauge-fill" class="gauge-fill" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                                </svg>
+                                <div class="gauge-label">
+                                    <span id="risk-percentage">0%</span>
+                                    <span class="label-desc">SCAM RISK</span>
+                                </div>
+                            </div>
+                            <div class="summary-details">
+                                <div id="scam-badge" class="result-badge alert">SUSPECTED SCAM</div>
+                                <h3 id="scam-category">SMS Phishing / Identity Fraud</h3>
+                                <p class="verdict-text">Verdict: <span id="verdict-val">High Risk</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Highlighted Text Explanation Card -->
+                    <div class="card highlights-card">
+                        <h3>Semantic Highlight & Risk Words</h3>
+                        <p class="section-help">Words highlighted below contribute to the scam rating. Hover on them to see their individual risk contribution.</p>
+                        <div id="highlighted-text-box" class="highlighted-text-box">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Plain Text Explanation Card -->
+                    <div class="card explanation-card">
+                        <div class="card-header-with-icon">
+                            <svg class="warning-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                            <h3>Explanation Engine Breakdown</h3>
+                        </div>
+                        <p id="explanation-text">
+                            <!-- Populated dynamically -->
+                        </p>
+                    </div>
+
+                    <!-- Word Contribution Score Chart Card -->
+                    <div class="card chart-card">
+                        <h3>Key High-Risk Terms Contribution</h3>
+                        <p class="section-help">Weighted importance of terms based on TF-IDF representation and linear coefficients.</p>
+                        <div id="chart-bars-container" class="chart-bars-container">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Global Model Stats Section -->
+        <section class="card model-stats-card">
+            <div class="stats-header">
+                <h2>AI Model Configuration & Global Risk Keywords</h2>
+                <p>Global stats extracted from training on the augmented SMS Spam Collection dataset (>97% model accuracy)</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-number">97.6%</span>
+                    <span class="stat-label">Model Accuracy</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">TF-IDF</span>
+                    <span class="stat-label">Vectorizer Pipeline</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-number">5,600+</span>
+                    <span class="stat-label">Messages Dataset</span>
+                </div>
+            </div>
+            <div class="keywords-list-section">
+                <h3>Top Global High-Risk Keywords</h3>
+                <div id="global-keywords-container" class="global-keywords-container">
+                    <!-- Populated dynamically -->
+                    <span class="loading-inline">Loading global model coefficients...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>ScamShield AI is an explainable machine learning demonstration. Built using Python, FastAPI, and Scikit-Learn.</p>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
