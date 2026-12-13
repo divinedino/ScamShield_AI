@@ -14,6 +14,12 @@ The application combines a **Python FastAPI backend** serving a trained **Scikit
 
 ---
 
+## 🖼️ Preview
+
+![ScamShield AI Dashboard](assets/scamshield.png)
+
+---
+
 ## ✨ Features
 
 * 📊 **Real-Time Classification**: Instantly scores messages from 0% to 100% scam risk.

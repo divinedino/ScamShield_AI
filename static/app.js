@@ -23,16 +23,20 @@ document.addEventListener('DOMContentLoaded', () => {
     // Const for SVG circle circumference (2 * PI * r = 2 * 3.14159 * 40 = 251.2)
     const GAUGE_CIRCUMFERENCE = 251.2;
 
-    // Character counter
+    function updateCounter(text) {
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        charCounter.textContent = `${text.length} chars · ${words} words`;
+    }
+
+    // Character & word counter (unlimited length)
     messageInput.addEventListener('input', () => {
-        const count = messageInput.value.length;
-        charCounter.textContent = `${count} / 1000`;
+        updateCounter(messageInput.value);
     });
 
     // Clear input
     clearBtn.addEventListener('click', () => {
         messageInput.value = '';
-        charCounter.textContent = '0 / 1000';
+        updateCounter('');
         resetResultsUI();
     });
 
@@ -41,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
         pill.addEventListener('click', () => {
             const text = pill.getAttribute('data-text');
             messageInput.value = text;
-            charCounter.textContent = `${text.length} / 1000`;
+            updateCounter(text);
             analyzeMessage(text);
         });
     });
